@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What one user costs us</title>
+<style>
+:root{color-scheme:light;--forest:#193B30;--sage:#86B59A;--ivory:#F6F5EF;--champ:#E5D8AB;--char:#26332C;--line:#e2e2d6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ivory);color:var(--char);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Inter",system-ui,sans-serif;padding:26px 20px 60px}
+.wrap{max-width:900px;margin:0 auto}
+h1{font:500 30px/1.15 Georgia,serif;color:var(--forest);margin:0 0 6px}
+p.sub{margin:0 0 20px;color:rgba(38,51,44,.7)}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:16px}
+h2{font:600 12px/1 system-ui;letter-spacing:.08em;text-transform:uppercase;color:rgba(38,51,44,.55);margin:0 0 14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{border:1px solid #d6d6c8;background:#fbfbf6;border-radius:999px;padding:7px 13px;font:inherit;font-size:13.5px;cursor:pointer;color:var(--char)}
+.chip.on{background:var(--forest);color:var(--ivory);border-color:var(--forest)}
+.seg{display:inline-flex;background:#E6EFE9;border-radius:999px;padding:4px;margin-bottom:18px}
+.seg button{border:0;background:transparent;padding:8px 16px;border-radius:999px;font:inherit;font-size:13.5px;font-weight:600;color:rgba(38,51,44,.65);cursor:pointer}
+.seg button.on{background:var(--forest);color:var(--ivory)}
+.sl{margin-bottom:16px}
+.sl .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;font-size:14px}
+.sl .top b{font:500 22px Georgia,serif;color:var(--forest)}
+.sl .top small{color:rgba(38,51,44,.6);font-size:12.5px;margin-left:8px}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:6px;background:#E6EFE9;outline:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--forest);border:4px solid #fff;box-shadow:0 2px 8px rgba(25,59,48,.4);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--forest);border:4px solid #fff;cursor:pointer}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px}
+.kpi{border-radius:16px;padding:14px 16px;background:#fff;border:1px solid var(--line)}
+.kpi small{display:block;font-size:12px;color:rgba(38,51,44,.6);margin-bottom:2px}
+.kpi b{font:500 30px Georgia,serif;color:var(--forest)}
+.kpi.main{background:var(--forest);border-color:var(--forest)}.kpi.main small{color:rgba(246,245,239,.75)}.kpi.main b{color:var(--ivory)}
+.kpi span{display:block;font-size:12.5px;color:rgba(38,51,44,.65);margin-top:2px}.kpi.main span{color:rgba(246,245,239,.75)}
+.verdict{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600}
+.ok{background:#E6EFE9;color:var(--forest)}.mid{background:#F3EBCB;color:#6b5a1f}.bad{background:#f6dcd6;color:#8a2c1c}
+.bar{display:flex;height:34px;border-radius:10px;overflow:hidden;background:#f0f0e6;margin:6px 0 8px}
+.bar div{display:flex;align-items:center;padding-left:10px;color:#fff;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;transition:width .25s}
+.legend{display:flex;gap:16px;font-size:13px;flex-wrap:wrap}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.chart{position:relative;height:260px}
+.note{font-size:13px;color:rgba(38,51,44,.65);margin:8px 0 0}
+details summary{cursor:pointer;font-weight:600;color:var(--forest)}
+.mixgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 18px;margin-bottom:14px}
+.mixcol{background:#fbfbf6;border:1px solid #eeeee2;border-radius:14px;padding:12px 14px}
+.mixcol h3{font:600 14px system-ui;margin:0 0 8px;color:var(--forest)}
+.mixcol input{margin-bottom:8px}
+.mixsum{background:var(--forest);color:var(--ivory);border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.5}
+.mixsum b{font:500 20px Georgia,serif}
+#mixtbl td,#mixtbl th{font-size:13.5px}
+table{width:100%;border-collapse:collapse}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:rgba(38,51,44,.55);text-align:right;font-weight:600;padding:6px 8px;border-bottom:1px solid #e2e2d6}
+td{padding:9px 8px;text-align:right;border-bottom:1px solid #f0f0e6;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+tr.hl td{background:#F3F7F4;font-weight:600}
+td.neg{color:#8a2c1c}td.pos{color:var(--forest)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 18px;margin-top:14px}
+label{display:block;font-size:12.5px;color:rgba(38,51,44,.7);margin-bottom:4px}
+select,input[type=number]{width:100%;padding:8px 10px;border:1px solid #d6d6c8;border-radius:10px;font:inherit;background:#fbfbf6}
+</style></head>
+<body><div class="wrap">
+<h1>What one user costs us</h1>
+<p class="sub">Drag the sliders to describe a user. The cost, and whether we make money, updates instantly.</p>
+
+<div class="card">
+  <h2>Pick a typical user, or drag the sliders</h2>
+  <div class="chips" id="chips"></div>
+  <div class="seg" id="bill"><button class="on" data-b="m">Monthly plan</button><button data-b="a">Annual plan</button></div>
+
+  <div class="sl"><div class="top"><span>Minutes per session</span><span><b id="vm">10</b><small>min</small></span></div><input type="range" id="m" min="1" max="30" step="1" value="10"></div>
+  <div class="sl"><div class="top"><span>Sessions per month</span><span><b id="vs">5</b><small id="vsn">about 1 a week</small></span></div><input type="range" id="s" min="1" max="30" step="1" value="5"></div>
+  <div class="sl"><div class="top"><span>Imprints per month</span><span><b id="vi">4</b><small>personal audios</small></span></div><input type="range" id="i" min="0" max="12" step="1" value="4"></div>
+  <div class="sl" style="margin-bottom:0"><div class="top"><span>Paying users</span><span><b id="vu">1</b><small>users</small></span></div><input type="range" id="u" min="1" max="1000" step="1" value="1"></div>
+</div>
+
+<div class="res">
+  <div class="kpi main"><small>Cost to us, per user per month</small><b id="r1">-</b><span id="r1s"></span></div>
+  <div class="kpi"><small>We keep per user (after store fee)</small><b id="r2">-</b><span id="r2s"></span></div>
+  <div class="kpi"><small>Left over per user</small><b id="r3">-</b><span id="r3s"></span></div>
+  <div class="kpi" id="tot"><small>All users, per month</small><b id="r4">-</b><span id="r4s"></span></div>
+</div>
+
+<div class="card">
+  <h2>Where one user's cost goes</h2>
+  <div class="bar" id="bar"></div>
+  <div class="legend"><span><i style="background:#193B30"></i>Live voice and coach</span><span><i style="background:#86B59A"></i>Imprints</span><span><i style="background:#E5D8AB"></i>Left over</span></div>
+  <p class="note">The whole bar is what we keep from one subscription after the app store fee.</p>
+</div>
+
+<div class="card">
+  <h2>What happens if they talk more?</h2>
+  <div class="chart"><canvas id="ch"></canvas></div>
+  <p class="note">Your minutes per session and Imprints stay as set. The line shows cost as sessions per month grow, and the dashed line is what we keep. Where they cross is the break-even point.</p>
+</div>
+
+<div class="card">
+  <details><summary>Assumptions (edit any of them)</summary>
+  <div class="grid">
+    <div><label>Live voice engine</label><select id="engine">
+      <option value="live">OpenAI GPT-Live: $0.05 per minute</option>
+      <option value="stack">ElevenLabs voice + OpenAI transcription</option></select></div>
+    <div><label>Coach brain (OpenAI model)</label><select id="brain">
+      <option value="0.10,0.50">gpt-6-luna ($0.10 in / $0.50 out per 1M)</option>
+      <option value="1,5" selected>gpt-6.1-terra ($1 / $5)</option>
+      <option value="2,10">gpt-6.2-sol ($2 / $10)</option>
+      <option value="8,40">gpt-6.3-astra ($8 / $40)</option></select></div>
+    <div><label>Tokens the coach reads per minute</label><input type="number" id="tin" value="12000"></div>
+    <div><label>Tokens the coach writes per minute</label><input type="number" id="tout" value="250"></div>
+    <div><label>Imprint length (minutes)</label><input type="number" id="ilen" value="8" step="0.5"></div>
+    <div><label>Voice cost per 1,000 characters ($)</label><input type="number" id="tts" value="0.08" step="0.01"></div>
+    <div><label>Characters spoken per minute</label><input type="number" id="cpm" value="900"></div>
+    <div><label>Background music per Imprint ($)</label><input type="number" id="mus" value="0.10" step="0.01"></div>
+    <div><label>Monthly plan price ($ per month)</label><input type="number" id="price" value="19.99" step="0.01"></div>
+    <div><label>Annual plan price ($ per year)</label><input type="number" id="priceA" value="119.99" step="0.01"></div>
+    <div><label>App store fee (%)</label><input type="number" id="fee" value="30"></div>
+  </div>
+  <p class="note">Prices come from OpenAI's API pricing page and ElevenLabs' published rates. The tokens per minute, music cost and store fee are my estimates. Hosting, support, taxes and payment fees are not included.</p>
+  </details>
+</div>
+
+<div class="card" id="mixcard">
+  <h2>A mix of heavy and light users</h2>
+  <p class="note" style="margin:0 0 14px">The plan: unlimited text chat, but an audio limit per user each year. Each row below is a different mix of heavy and light users. It uses the Monthly or Annual choice at the top.</p>
+  <div class="mixgrid">
+    <div class="mixcol"><h3>Light user</h3>
+      <label>Voice minutes per month</label><input type="number" id="lm" value="20">
+      <label>Imprints per month</label><input type="number" id="li" value="1">
+      <label>Text messages per month</label><input type="number" id="lt" value="60"></div>
+    <div class="mixcol"><h3>Heavy user</h3>
+      <label>Voice minutes per month</label><input type="number" id="hm" value="300">
+      <label>Imprints per month</label><input type="number" id="hi" value="8">
+      <label>Text messages per month</label><input type="number" id="ht" value="600"></div>
+    <div class="mixcol"><h3>The plan</h3>
+      <label>Audio limit per user, minutes per year</label><input type="number" id="cap" value="1200">
+      <label>Total paying users</label><input type="number" id="nu" value="100">
+      <p class="note" style="margin-top:8px"><span id="capmo"></span></p></div>
+  </div>
+  <div id="mixsum" class="mixsum"></div>
+  <div class="chart" style="height:280px;margin:14px 0"><canvas id="chmix"></canvas></div>
+  <div class="legend" style="margin-bottom:10px"><span><i style="background:#c9ab5a"></i>Profit with no audio limit</span><span><i style="background:#193B30"></i>Profit with the audio limit</span></div>
+  <div style="overflow-x:auto"><table id="mixtbl"><thead><tr>
+    <th>Heavy / Light</th><th>Monthly revenue</th><th>Cost, no limit</th><th>Profit, no limit</th><th>Cost, with limit</th><th>Profit, with limit</th>
+  </tr></thead><tbody></tbody></table></div>
+  <p class="note">Revenue is what we keep after the app store fee. Text chat is never limited. The limit only caps live voice minutes: a heavy user who would talk 300 minutes a month is held to the yearly allowance divided by 12. Text costs use about 4,000 tokens read and 300 written per message on the coach model chosen above. Hosting, support, taxes and payment fees are not included.</p>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+<script>
+const $=id=>document.getElementById(id);
+const usd=(x,d=2)=>(x<0?"-":"")+"$"+Math.abs(x).toFixed(d);
+const PRE=[["Light: 5-min check-ins",5,5,2],["Steady: 10 min",10,5,4],["Steady: 15 min",15,5,4],["Weekly 20 min",20,4,4],["Heavy: daily 10 min",10,30,8]];
+const chips=$("chips");
+PRE.forEach((p,k)=>{const b=document.createElement("button");b.className="chip";b.textContent=p[0];b.onclick=()=>{$("m").value=p[1];$("s").value=p[2];$("i").value=p[3];update(k)};chips.appendChild(b)});
+let chart,BILL="m";
+document.querySelectorAll("#bill button").forEach(b=>b.addEventListener("click",()=>{BILL=b.dataset.b;document.querySelectorAll("#bill button").forEach(x=>x.classList.toggle("on",x===b));update()}));
+function model(){
+  const [pin,pout]=$("brain").value.split(",").map(Number);
+  const tin=+$("tin").value,tout=+$("tout").value,tts=+$("tts").value,cpm=+$("cpm").value;
+  const brain=(tin*pin+tout*pout)/1e6;
+  const engine=$("engine").value==="live"?0.05:(0.017+0.5*cpm*tts/1000);
+  const perMin=engine+brain;
+  const imp=(8000*pin+1600*pout)/1e6+(+$("ilen").value)*cpm*tts/1000+(+$("mus").value);
+  const gross=BILL==="a"?(+$("priceA").value)/12:(+$("price").value);
+  const net=gross*(1-(+$("fee").value)/100);
+  return {perMin,imp,net,gross};
+}
+function update(preset){
+  const {perMin,imp,net,gross}=model();
+  const m=+$("m").value,s=+$("s").value,i=+$("i").value,u=+$("u").value;
+  $("vm").textContent=m;$("vs").textContent=s;$("vi").textContent=i;$("vu").textContent=u.toLocaleString();
+  $("vsn").textContent=s<=4?"about 1 a week":s<=9?"a couple a week":s<=20?"most days":"nearly every day";
+  document.querySelectorAll(".chip").forEach((c,k)=>c.classList.toggle("on",preset===k||(preset===undefined&&PRE[k][1]==m&&PRE[k][2]==s&&PRE[k][3]==i)));
+  const voice=m*s*perMin,imps=i*imp,cost=voice+imps,left=net-cost,share=net>0?cost/net:0;
+  $("r1").textContent=usd(cost);$("r1s").textContent=(m*s)+" talk minutes, "+i+" Imprints";
+  $("r2").textContent=usd(net);$("r2s").textContent=BILL==="a"?usd(+$("priceA").value)+" a year = "+usd(gross)+" a month":"from "+usd(gross)+" a month";
+  $("r3").textContent=usd(left);
+  $("r3s").innerHTML=`<span class="verdict ${share<.3?"ok":share<.5?"mid":"bad"}">${share>=1?"we lose money":Math.round(share*100)+"% goes to voice costs"}</span>`;
+  $("r4").textContent=usd(left*u,0);$("r4s").textContent=(left*u>=0?"profit":"loss")+" before hosting and support, "+u.toLocaleString()+(u===1?" user":" users");
+  const bw=x=>Math.max(0,Math.min(100,x/net*100));
+  const v=bw(voice),ip=Math.min(bw(imps),100-v),rest=Math.max(0,100-v-ip);
+  $("bar").innerHTML=`<div style="width:${v}%;background:#193B30">${v>12?usd(voice):""}</div><div style="width:${ip}%;background:#86B59A">${ip>12?usd(imps):""}</div><div style="width:${rest}%;background:#E5D8AB;color:#193B30">${rest>12?usd(Math.max(left,0)):""}</div>`;
+  const xs=[],ys=[],ks=[];for(let k=0;k<=30;k+=2){const kk=k||1;xs.push(kk);ys.push(+(kk*m*perMin+imps).toFixed(2));ks.push(+net.toFixed(2))}
+  if(!chart){chart=new Chart($("ch"),{type:"line",data:{labels:xs,datasets:[
+    {label:"Cost to us",data:ys,borderColor:"#193B30",backgroundColor:"rgba(25,59,48,.08)",fill:true,tension:.2,pointRadius:0,borderWidth:3},
+    {label:"What we keep",data:ks,borderColor:"#c9ab5a",borderDash:[6,5],pointRadius:0,borderWidth:2}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"bottom"}},
+     scales:{x:{title:{display:true,text:"Sessions per month"}},y:{beginAtZero:true,title:{display:true,text:"$ per user per month"},ticks:{callback:q=>"$"+q}}}}})}
+  else{chart.data.labels=xs;chart.data.datasets[0].data=ys;chart.data.datasets[1].data=ks;chart.update("none")}
+  if(typeof renderMix==="function")renderMix();
+}
+let mixChart;
+function renderMix(){
+  const {perMin,imp,net}=model();
+  const [pin,pout]=$("brain").value.split(",").map(Number);
+  const txt=(4000*pin+300*pout)/1e6;
+  const g=id=>+$(id).value||0;
+  const N=Math.max(1,g("nu")),capMo=g("cap")/12;
+  $("capmo").textContent="That is about "+Math.round(capMo)+" voice minutes a month per user.";
+  const lightC=g("lm")*perMin+g("li")*imp+g("lt")*txt;
+  const heavyNo=g("hm")*perMin+g("hi")*imp+g("ht")*txt;
+  const heavyCap=Math.min(g("hm"),capMo)*perMin+g("hi")*imp+g("ht")*txt;
+  const rows=[];
+  for(let h=0;h<=100;h+=10){
+    const nh=N*h/100,nl=N-nh,rev=N*net;
+    const cN=nh*heavyNo+nl*lightC,cC=nh*heavyCap+nl*lightC;
+    rows.push({h,nh,nl,rev,cN,pN:rev-cN,cC,pC:rev-cC});
+  }
+  const tb=$("mixtbl").querySelector("tbody");tb.innerHTML="";
+  const star=[10,20,50,70];
+  rows.forEach(r=>{const tr=document.createElement("tr");if(star.includes(r.h))tr.className="hl";
+    const f=x=>usd(x,0);
+    tr.innerHTML=`<td>${Math.round(r.nh)} heavy / ${Math.round(r.nl)} light</td><td>${f(r.rev)}</td><td>${f(r.cN)}</td><td class="${r.pN<0?"neg":"pos"}">${f(r.pN)}</td><td>${f(r.cC)}</td><td class="${r.pC<0?"neg":"pos"}">${f(r.pC)}</td>`;tb.appendChild(tr)});
+  const pick=rows.find(r=>r.h===30)||rows[3];
+  $("mixsum").innerHTML=`With <b>${Math.round(pick.nh)} heavy</b> and <b>${Math.round(pick.nl)} light</b> users, we make <b>${usd(pick.pC,0)} a month</b> with the audio limit, against <b>${usd(pick.pN,0)}</b> with no limit. Revenue is ${usd(pick.rev,0)}.`;
+  const labels=rows.map(r=>Math.round(r.nh)+" heavy"),dN=rows.map(r=>+r.pN.toFixed(0)),dC=rows.map(r=>+r.pC.toFixed(0));
+  if(!mixChart){mixChart=new Chart($("chmix"),{type:"bar",data:{labels,datasets:[
+    {label:"No limit",data:dN,backgroundColor:"#c9ab5a",borderRadius:4},
+    {label:"With limit",data:dC,backgroundColor:"#193B30",borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.dataset.label+": "+usd(c.parsed.y,0)}}},
+     scales:{x:{title:{display:true,text:"How many of the users are heavy"}},y:{title:{display:true,text:"Profit per month ($)"},ticks:{callback:q=>"$"+q}}}}})}
+  else{mixChart.data.labels=labels;mixChart.data.datasets[0].data=dN;mixChart.data.datasets[1].data=dC;mixChart.update("none")}
+}
+document.querySelectorAll("#mixcard input").forEach(e=>e.addEventListener("input",renderMix));
+["m","s","i","u"].forEach(id=>$(id).addEventListener("input",()=>update()));
+document.querySelectorAll("details input,details select").forEach(e=>e.addEventListener("input",()=>update()));
+update();
+</script></body></html>
